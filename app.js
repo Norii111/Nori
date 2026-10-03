@@ -2632,10 +2632,88 @@ function saveCurrentSnippet() {
 
 function copyTextAreaContent() {
     const textarea = document.getElementById('primaryGasArea');
-    textarea.select();
-    navigator.clipboard.writeText(textarea.value)
-        .then(() => showToast("Copied workspace script to clipboard!"))
-        .catch(() => showToast("Error executing clipboard pipeline."));
+
+    if (!textarea) {
+        showToast("Copy failed: workspace not found.");
+        return;
+    }
+
+    const text = textarea.value || "";
+
+    if (!text) {
+        showToast("Nothing to copy.");
+        return;
+    }
+
+    // Modern clipboard API
+    if (
+        navigator.clipboard &&
+        typeof navigator.clipboard.writeText === "function" &&
+        window.isSecureContext
+    ) {
+        navigator.clipboard.writeText(text)
+            .then(() => {
+                showToast("Copied workspace script to clipboard!");
+            })
+            .catch(() => {
+                fallbackCopyText(text, textarea);
+            });
+
+        return;
+    }
+
+    // Firefox/mobile/http fallback
+    fallbackCopyText(text, textarea);
+}
+
+
+function fallbackCopyText(text, originalTextarea) {
+    try {
+        const copyArea = document.createElement("textarea");
+
+        copyArea.value = text;
+        copyArea.setAttribute("readonly", "");
+        copyArea.style.position = "fixed";
+        copyArea.style.left = "-9999px";
+        copyArea.style.top = "0";
+        copyArea.style.opacity = "0";
+
+        document.body.appendChild(copyArea);
+
+        copyArea.focus();
+        copyArea.select();
+
+        // Extra support for mobile browsers
+        copyArea.setSelectionRange(0, copyArea.value.length);
+
+        const successful = document.execCommand("copy");
+
+        document.body.removeChild(copyArea);
+
+        if (successful) {
+            showToast("Copied workspace script to clipboard!");
+        } else {
+            manualCopyFallback(originalTextarea);
+        }
+
+    } catch (error) {
+        console.error("Clipboard fallback failed:", error);
+        manualCopyFallback(originalTextarea);
+    }
+}
+
+
+function manualCopyFallback(textarea) {
+    try {
+        textarea.focus();
+        textarea.select();
+        textarea.setSelectionRange(0, textarea.value.length);
+
+        showToast("Clipboard blocked — text selected. Tap Copy.");
+    } catch (error) {
+        console.error("Manual copy failed:", error);
+        showToast("Unable to access clipboard.");
+    }
 }
 
 
