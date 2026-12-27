@@ -231,24 +231,23 @@ let activeGrimoirePayload = '';
 let activeGrimoireTitle = '';
 let activeGrimoireCard = null;
 
+const IMAGE_ARCHIVE_URL = "PUT_NEW_GAS_URL_HERE";
+
 function launchImgNoteGAS() {
-    window.open(
-        "https://script.google.com/macros/s/AKfycbzsPGwL-uDIwOQ84ytcHVOm2wMZjR5fj_51EVsjKNn7lvyM_Z0KNK4rKigPs58CAqmPkA/exec",
-        "_blank"
-    );
+    const modal = document.getElementById("imageArchiveModal");
+    const frame = document.getElementById("imageArchiveFrame");
+
+    if (!frame.getAttribute("src")) {
+        frame.src = IMAGE_ARCHIVE_URL;
+    }
+
+    modal.classList.add("open");
 }
-let offlineDatabase = {
-    mainGasLink: "https://tinyurl.com/Noro11",
-    primaryGAS: "",
-    bottomSnippets: [
-        {
-            id: "local-sticky-note",
-            title: "LOCAL STICKY NOTE",
-            content: "",
-            isSticky: true
-        }
-    ]
-};
+
+function closeImageArchive() {
+    document.getElementById("imageArchiveModal")
+        .classList.remove("open");
+}
 
 function ensureLocalStickyNote() {
     if (!offlineDatabase.bottomSnippets) {
