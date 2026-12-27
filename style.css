@@ -5543,3 +5543,51 @@ body.workshop-editor-open {
   }
 }
 
+
+/* ================================
+   MUGEN IMAGE ARCHIVE
+================================ */
+
+.image-archive-panel {
+    width: min(1100px, 94vw);
+    height: 85vh;
+    display: flex;
+    flex-direction: column;
+    background: var(--bg-paper);
+    border: 5px solid var(--ink-black);
+    box-shadow: 10px 10px 0 var(--ink-black);
+    padding: 12px;
+    box-sizing: border-box;
+}
+
+.image-archive-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px;
+    margin-bottom: 12px;
+    background: var(--ink-black);
+    color: var(--bg-paper);
+}
+
+#imageArchiveFrame {
+    flex: 1;
+    width: 100%;
+    min-height: 0;
+    border: 3px solid var(--ink-black);
+    background: var(--bg-paper);
+}
+
+@media (max-width: 600px) {
+    .image-archive-panel {
+        width: 96vw;
+        height: 90vh;
+        padding: 6px;
+    }
+
+    .image-archive-header {
+        font-size: 11px;
+    }
+}
+
