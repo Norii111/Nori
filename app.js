@@ -231,7 +231,7 @@ let activeGrimoirePayload = '';
 let activeGrimoireTitle = '';
 let activeGrimoireCard = null;
 
-const IMAGE_ARCHIVE_URL = "PUT_NEW_GAS_URL_HERE";
+const IMAGE_ARCHIVE_URL = "https://script.google.com/macros/s/AKfycbxHGSWcUpUrEnaeq0zPTO0osSKsy_JEdpXHaPtjz8_ok4Jf-HHethNj_oxoQGeNVU4-/exec";
 
 function launchImgNoteGAS() {
     const modal = document.getElementById("imageArchiveModal");
