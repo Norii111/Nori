@@ -5637,3 +5637,77 @@ body.workshop-editor-open {
         margin-bottom: 6px;
     }
 }
+
+/* =========================================
+   MUGEN — INDIVIDUAL SCRIPT LOADER
+========================================= */
+
+.script-card-loader {
+    width: 100%;
+    margin-top: 10px;
+    font-family: monospace;
+}
+
+.script-card-loader[hidden] {
+    display: none !important;
+}
+
+.script-loader-track {
+    height: 9px;
+    border: 2px solid #111;
+    background: #e5e1d5;
+    overflow: hidden;
+}
+
+.script-loader-fill {
+    width: 35%;
+    height: 100%;
+    background: #111;
+
+    animation: driveLoadingAnimation
+        1.2s ease-in-out infinite;
+}
+
+.script-loader-status {
+    margin-top: 6px;
+    font-size: 10px;
+    font-weight: 900;
+    letter-spacing: .5px;
+    overflow-wrap: anywhere;
+}
+
+.script-card-loader[data-state="slow"]
+.script-loader-fill {
+    background: #b8860b;
+}
+
+.script-card-loader[data-state="success"]
+.script-loader-fill {
+    width: 100%;
+    background: #32834c;
+    animation: none;
+    transform: none;
+}
+
+.script-card-loader[data-state="error"]
+.script-loader-fill {
+    width: 100%;
+    background: #b91c1c;
+    animation: none;
+    transform: none;
+}
+
+.script-card-loader[data-state="error"]
+.script-loader-status {
+    color: #b91c1c;
+}
+
+.script-card-loader[data-state="success"]
+.script-loader-status {
+    color: #32834c;
+}
+
+.snippet-card button:disabled {
+    opacity: .65;
+    cursor: wait;
+}
