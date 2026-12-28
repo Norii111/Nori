@@ -2745,6 +2745,8 @@ function animatePageTitle(tabElement) {
 }
 
 function switchTab(tabName) {
+    closeImageArchive();
+
     const dashTab = document.getElementById('dashboardTab');
     const searchTab = document.getElementById('searchMenuTab');
     const predictionTab = document.getElementById('predictionTab');
