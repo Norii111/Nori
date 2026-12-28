@@ -5311,3 +5311,146 @@ function handleWallpaperToneChange(value) {
     );
   }
 }
+
+
+/* =========================================
+   MUGEN — INDIVIDUAL SCRIPT LOADING ENGINE
+========================================= */
+
+const scriptLoadingStates = new Map();
+
+let scriptViewRequest = 0;
+
+function updateScriptCardLoader(fileID) {
+    const state = scriptLoadingStates.get(fileID);
+
+    const cards = document.querySelectorAll(
+        '#bottomGrid [data-drive-file-id]'
+    );
+
+    cards.forEach(card => {
+        if (card.dataset.driveFileId !== fileID) return;
+
+        const loader = card.querySelector(
+            '.script-card-loader'
+        );
+
+        const button = card.querySelector(
+            '.script-swap-button'
+        );
+
+        if (!loader || !button) return;
+
+        if (!state) {
+            loader.hidden = true;
+            button.disabled = false;
+            button.textContent = 'Swap View';
+            return;
+        }
+
+        loader.hidden = false;
+        loader.dataset.state = state.status;
+
+        const status = loader.querySelector(
+            '.script-loader-status'
+        );
+
+        const seconds = Math.floor(
+            (Date.now() - state.startedAt) / 1000
+        );
+
+        const busy =
+            state.status === 'loading' ||
+            state.status === 'slow';
+
+        button.disabled = busy;
+
+        if (state.status === 'loading') {
+            button.textContent = 'LOADING...';
+
+            status.textContent =
+                `FETCHING SCRIPT · ${seconds}s`;
+        }
+
+        if (state.status === 'slow') {
+            button.textContent = 'WAITING...';
+
+            status.textContent =
+                `WAITING FOR DRIVE · ${seconds}s`;
+        }
+
+        if (state.status === 'success') {
+            button.textContent = 'Swap View';
+
+            status.textContent = '✓ SCRIPT LOADED';
+        }
+
+        if (state.status === 'error') {
+            button.textContent = 'RETRY VIEW';
+
+            status.textContent =
+                state.message || 'DOWNLOAD FAILED';
+        }
+    });
+}
+
+function startScriptCardLoader(fileID) {
+    const previous = scriptLoadingStates.get(fileID);
+
+    if (previous) {
+        clearInterval(previous.timer);
+        clearTimeout(previous.hideTimer);
+    }
+
+    const state = {
+        status: 'loading',
+        startedAt: Date.now(),
+        timer: null,
+        hideTimer: null,
+        message: ''
+    };
+
+    scriptLoadingStates.set(fileID, state);
+
+    updateScriptCardLoader(fileID);
+
+    state.timer = setInterval(() => {
+        const elapsed = Date.now() - state.startedAt;
+
+        if (elapsed >= 10000) {
+            state.status = 'slow';
+        }
+
+        updateScriptCardLoader(fileID);
+    }, 1000);
+}
+
+function finishScriptCardLoader(
+    fileID,
+    success,
+    message = ''
+) {
+    const state = scriptLoadingStates.get(fileID);
+
+    if (!state) return;
+
+    clearInterval(state.timer);
+    clearTimeout(state.hideTimer);
+
+    state.status = success ? 'success' : 'error';
+    state.message = message;
+
+    updateScriptCardLoader(fileID);
+
+    if (success) {
+        state.hideTimer = setTimeout(() => {
+            if (
+                scriptLoadingStates.get(fileID) !== state
+            ) return;
+
+            scriptLoadingStates.delete(fileID);
+
+            updateScriptCardLoader(fileID);
+        }, 2000);
+    }
+}
