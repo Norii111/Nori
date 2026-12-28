@@ -33,6 +33,11 @@ let isDriveNoteEditMode = false; // false = view-only, true = editable
 
 let currentSnippetBeingEdited = null; // Track which local note is loaded in the workspace
 const OFFLINE_DATABASE_STORAGE_KEY = 'mangaOfflineDatabase';
+let offlineDatabase = {
+    mainGasLink: gasWebAppUrl,
+    primaryGAS: "",
+    bottomSnippets: []
+};
 
 let devToolsUnlocked = false;
 let devToolsRows = [];
