@@ -5711,3 +5711,154 @@ body.workshop-editor-open {
     opacity: .65;
     cursor: wait;
 }
+
+
+/* =========================================
+   MUGEN — GLOBAL DRIVE LOADER
+========================================= */
+
+#driveCardsLoader {
+    width: 100%;
+    box-sizing: border-box;
+    flex-shrink: 0;
+
+    background: #f4f3ef;
+    color: #111;
+
+    border: 3px solid #111;
+    box-shadow: 4px 4px 0 #111;
+
+    padding: 12px;
+    margin: 12px 0 18px;
+
+    font-family: monospace;
+    position: relative;
+    z-index: 2;
+}
+
+#driveCardsLoader[hidden] {
+    display: none !important;
+}
+
+.drive-loader-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: 1px;
+
+    margin-bottom: 9px;
+}
+
+.drive-loader-track {
+    position: relative;
+    height: 12px;
+
+    background: #e5e1d5;
+    border: 2px solid #111;
+
+    overflow: hidden;
+}
+
+.drive-loader-fill {
+    width: 35%;
+    height: 100%;
+
+    background: #111;
+
+    animation: driveLoadingAnimation
+        1.2s ease-in-out infinite;
+}
+
+.drive-loader-description {
+    font-size: 10px;
+    font-weight: bold;
+    margin-top: 8px;
+    line-height: 1.5;
+}
+
+#driveCardsLoader[data-state="success"]
+.drive-loader-fill {
+    width: 100%;
+    background: #32834c;
+    animation: none;
+    transform: none;
+}
+
+#driveCardsLoader[data-state="slow"]
+.drive-loader-fill {
+    background: #b8860b;
+}
+
+#driveCardsLoader[data-state="error"]
+.drive-loader-fill {
+    width: 100%;
+    background: #b91c1c;
+    animation: none;
+    transform: none;
+}
+
+#driveLoaderRetry {
+    margin-top: 10px;
+    font-size: 10px;
+}
+
+#driveLoaderRetry[hidden] {
+    display: none !important;
+}
+
+/* SHARED LOADING ANIMATION */
+
+@keyframes driveLoadingAnimation {
+    0% {
+        transform: translateX(-100%);
+    }
+
+    100% {
+        transform: translateX(290%);
+    }
+}
+
+/* EXPAND INDIVIDUAL CARDS WHILE LOADING */
+
+#bottomGrid .snippet-card:has(
+    .script-card-loader:not([hidden])
+) {
+    height: auto !important;
+    min-height: 150px !important;
+}
+
+.script-card-loader {
+    flex-shrink: 0;
+}
+
+/* MOBILE LOADING BAR */
+
+@media (max-width: 768px) {
+    #driveCardsLoader {
+        padding: 8px;
+        margin: 8px 0 12px;
+    }
+
+    .drive-loader-header {
+        font-size: 10px;
+        letter-spacing: 0;
+    }
+
+    .drive-loader-track {
+        height: 9px;
+    }
+}
+
+/* REDUCED MOTION SUPPORT */
+
+@media (prefers-reduced-motion: reduce) {
+    .drive-loader-fill,
+    .script-loader-fill {
+        animation: none;
+    }
+}
+
