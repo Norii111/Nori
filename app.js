@@ -1892,8 +1892,10 @@ async function loadUserScripts(options = {}) {
                 showToast('The opened Drive note no longer exists.');
             }
 
-            renderPortal({ resetWorkspace: false });
-            preloadDriveNoteContents({ silent: true });
+renderPortal({ resetWorkspace: false });
+
+// MUGEN PERFORMANCE V2
+// Script contents are loaded only when requested.
 
             if (!silent) {
                 showToast(`Synced ${userScripts.length} Drive notes.`);
