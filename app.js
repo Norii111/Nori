@@ -1851,13 +1851,15 @@ function executeChessSuccess() {
     changeToRandomGif();
 }
 
+
 async function loadUserScripts(options = {}) {
     const { silent = true, force = false } = options;
 
-    // Pull once per page load.
-    // Browser refresh resets this variable, so refresh still pulls again.
     if (hasLoadedUserScriptsThisPage && !force) {
-        addSystemLog('Skipped userscript pull; already loaded this page.');
+        addSystemLog(
+            'Skipped userscript pull; already loaded this page.'
+        );
+
         return userScriptLoadPromise || Promise.resolve();
     }
 
@@ -1867,49 +1869,101 @@ async function loadUserScripts(options = {}) {
 
     isLoadingUserScripts = true;
 
+    startDriveCardsLoader();
+
     userScriptLoadPromise = (async () => {
         try {
-            const response = await fetch(`${gasWebAppUrl}?api=userscripts&t=${Date.now()}`, {
-                cache: 'no-store'
-            });
+            const response = await fetch(
+                `${gasWebAppUrl}?api=userscripts&t=${Date.now()}`,
+                {
+                    cache: 'no-store',
+                    signal: AbortSignal.timeout(45000)
+                }
+            );
+
+            if (!response.ok) {
+                throw new Error(
+                    `HTTP ERROR ${response.status}`
+                );
+            }
 
             const result = await response.json();
-            if (!result.ok) throw new Error(result.message);
 
-            userScripts = Array.isArray(result.scripts) ? result.scripts : [];
+            if (!result.ok) {
+                throw new Error(result.message);
+            }
 
-            const liveIDs = new Set(userScripts.map(s => s.driveFileID));
+            userScripts = Array.isArray(result.scripts)
+                ? result.scripts
+                : [];
 
-            for (const cachedID of Array.from(driveNoteContentCache.keys())) {
+            const liveIDs = new Set(
+                userScripts.map(s => s.driveFileID)
+            );
+
+            for (const cachedID of Array.from(
+                driveNoteContentCache.keys()
+            )) {
                 if (!liveIDs.has(cachedID)) {
                     driveNoteContentCache.delete(cachedID);
+                    driveNoteFetchedAt.delete(cachedID);
                 }
             }
 
-            if (userScriptBeingViewed && !liveIDs.has(userScriptBeingViewed)) {
+            if (
+                userScriptBeingViewed &&
+                !liveIDs.has(userScriptBeingViewed)
+            ) {
                 clearDriveNoteWorkspaceState();
-                document.getElementById('primaryGasArea').value = offlineDatabase.primaryGAS;
-                showToast('The opened Drive note no longer exists.');
+
+                document.getElementById(
+                    'primaryGasArea'
+                ).value = offlineDatabase.primaryGAS;
+
+                showToast(
+                    'The opened Drive note no longer exists.'
+                );
             }
 
-renderPortal({ resetWorkspace: false });
+            renderPortal({
+                resetWorkspace: false
+            });
 
-// MUGEN PERFORMANCE V2
-// Script contents are loaded only when requested.
+            // No automatic script content preloading.
 
             if (!silent) {
-                showToast(`Synced ${userScripts.length} Drive notes.`);
+                showToast(
+                    `Synced ${userScripts.length} Drive notes.`
+                );
             }
 
-            addSystemLog(`Loaded ${userScripts.length} userscripts.`);
-        } catch (err) {
-            addSystemLog(`Error loading userscripts: ${err.message}`);
+            addSystemLog(
+                `Loaded ${userScripts.length} userscripts.`
+            );
 
-            if (!silent) {
-                showToast("Error loading Drive notes");
-            }
-        } finally {
             hasLoadedUserScriptsThisPage = true;
+
+            finishDriveCardsLoader(true);
+
+        } catch (err) {
+            hasLoadedUserScriptsThisPage = false;
+
+            const message =
+                err.name === 'TimeoutError'
+                ? 'Google Drive connection timed out. Please retry.'
+                : err.message;
+
+            finishDriveCardsLoader(false, message);
+
+            addSystemLog(
+                `Error loading userscripts: ${message}`
+            );
+
+            if (!silent) {
+                showToast('Error loading Drive notes');
+            }
+
+        } finally {
             isLoadingUserScripts = false;
             userScriptLoadPromise = null;
         }
@@ -1917,6 +1971,7 @@ renderPortal({ resetWorkspace: false });
 
     return userScriptLoadPromise;
 }
+
 
 
 function ensureDriveNoteToolbar() {
@@ -2039,13 +2094,22 @@ function isMissingDriveFileError(err) {
 async function fetchDriveNoteContent(fileID) {
     const response = await fetch(
         `${gasWebAppUrl}?api=userscripts&action=getContent&fileID=${encodeURIComponent(fileID)}&t=${Date.now()}`,
-        { cache: 'no-store' }
+        {
+            cache: 'no-store',
+            signal: AbortSignal.timeout(45000)
+        }
     );
+
+    if (!response.ok) {
+        throw new Error(`HTTP ERROR ${response.status}`);
+    }
 
     const result = await response.json();
 
     if (!result.ok) {
-        throw new Error(result.message || 'Could not load Drive note');
+        throw new Error(
+            result.message || 'Could not load Drive note'
+        );
     }
 
     return result.content || '';
@@ -2230,20 +2294,57 @@ function updateDriveNoteContentSilently(fileID, script, freshContent) {
 }
 
 async function swapUserScriptView(fileID) {
-    const script = userScripts.find(s => s.driveFileID === fileID);
+    const script = userScripts.find(
+        s => s.driveFileID === fileID
+    );
 
     if (!script) {
-        showToast('Drive note not found. Syncing Drive notes...');
-        await loadUserScripts({ silent: true, force: true });
+        showToast(
+            'Drive note not found. Syncing Drive notes...'
+        );
+
+        await loadUserScripts({
+            silent: true,
+            force: true
+        });
+
         return;
     }
 
+    // Prevent duplicate downloads
+    const existing = scriptLoadingStates.get(fileID);
+
+    if (
+        existing &&
+        (
+            existing.status === 'loading' ||
+            existing.status === 'slow'
+        )
+    ) {
+        showToast('This script is already loading.');
+        return;
+    }
+
+    const request = ++scriptViewRequest;
+
+    // Cached scripts open immediately
     if (driveNoteContentCache.has(fileID)) {
-        showDriveNoteInWorkspace(script, driveNoteContentCache.get(fileID), true);
+        showDriveNoteInWorkspace(
+            script,
+            driveNoteContentCache.get(fileID),
+            true
+        );
+
         return;
     }
 
-    const textarea = document.getElementById('primaryGasArea');
+    const textarea = document.getElementById(
+        'primaryGasArea'
+    );
+
+    if (!textarea) return;
+
+    startScriptCardLoader(fileID);
 
     currentSnippetBeingEdited = null;
     userScriptBeingViewed = fileID;
@@ -2251,30 +2352,94 @@ async function swapUserScriptView(fileID) {
     switchTab('dashboard');
 
     textarea.readOnly = true;
-    textarea.value = 'Loading Drive note...';
+    textarea.value =
+        'LOADING DRIVE NOTE...\n\n' + script.title;
 
     setDriveNoteViewMode({
         title: script.title,
         editable: false
     });
 
+    const editButton = document.getElementById(
+        'driveNoteEditButton'
+    );
+
+    if (editButton) editButton.disabled = true;
+
     triggerWorkspaceFlip(textarea);
 
     try {
-        const freshContent = await fetchDriveNoteContent(fileID);
+        const freshContent =
+            await fetchDriveNoteContent(fileID);
 
-        driveNoteContentCache.set(fileID, freshContent);
-        driveNoteFetchedAt.set(fileID, Date.now());
+        // Ignore a note deleted during the request.
+        if (!userScripts.some(
+            s => s.driveFileID === fileID
+        )) {
+            finishScriptCardLoader(
+                fileID,
+                false,
+                'NOTE NO LONGER AVAILABLE'
+            );
 
-        showDriveNoteInWorkspace(script, freshContent, true);
-
-    } catch (err) {
-        if (isMissingDriveFileError(err)) {
-            removeStaleDriveNote(fileID, 'This Drive note was deleted or is no longer available.');
             return;
         }
 
-        showToast('Error loading Drive note: ' + err.message);
+        driveNoteContentCache.set(
+            fileID,
+            freshContent
+        );
+
+        driveNoteFetchedAt.set(
+            fileID,
+            Date.now()
+        );
+
+        finishScriptCardLoader(fileID, true);
+
+        // Prevent an older request from replacing
+        // another note selected afterward.
+        if (
+            request !== scriptViewRequest ||
+            userScriptBeingViewed !== fileID ||
+            isDriveNoteEditMode
+        ) return;
+
+        showDriveNoteInWorkspace(
+            script,
+            freshContent,
+            true
+        );
+
+    } catch (err) {
+        const message =
+            err.name === 'TimeoutError'
+            ? 'TIMEOUT — PRESS RETRY VIEW'
+            : err.message || 'DOWNLOAD FAILED';
+
+        finishScriptCardLoader(
+            fileID,
+            false,
+            message
+        );
+
+        if (
+            request === scriptViewRequest &&
+            userScriptBeingViewed === fileID
+        ) {
+            textarea.value =
+                'FAILED TO LOAD DRIVE NOTE.\n\n' +
+                message +
+                '\n\nPress RETRY VIEW on the card.';
+
+            textarea.readOnly = true;
+
+            showToast(message);
+        }
+
+        addSystemLog(
+            `Drive note load failed: ${message}`
+        );
     }
 }
 
@@ -2291,6 +2456,7 @@ function renderUserScriptCards() {
 
         card.className = `snippet-card ${isActiveDriveCard ? 'active-card' : ''} ${isActiveDriveCard && isDriveNoteEditMode ? 'editing-card' : ''}`;
         card.style.backgroundColor = randomBg;
+        card.dataset.driveFileId = script.driveFileID;
 
         card.innerHTML = `
             <div style="overflow: hidden;">
@@ -2300,11 +2466,30 @@ function renderUserScriptCards() {
 
             <div style="display: flex; gap: 6px; justify-content: flex-end; margin-top: 8px;">
                 <button class="manga-btn danger" style="font-size:11px; padding:3px 8px;" onclick='openUserScriptDeleteChess(${JSON.stringify(script.driveFileID)})'>Delete</button>
-                <button class="manga-btn" style="font-size:11px; padding:3px 8px;" onclick='swapUserScriptView(${JSON.stringify(script.driveFileID)})'>Swap View</button>
+              <button
+    class="manga-btn script-swap-button"
+    style="font-size:11px; padding:3px 8px;"
+    onclick='swapUserScriptView(${JSON.stringify(script.driveFileID)})'
+>
+    Swap View
+</button>
             </div>
+
+            <div class="script-card-loader" hidden>
+    <div class="script-loader-track">
+        <div class="script-loader-fill"></div>
+    </div>
+
+    <div
+        class="script-loader-status"
+        aria-live="polite"
+    ></div>
+</div>
         `;
 
         bottomGrid.appendChild(card);
+
+updateScriptCardLoader(script.driveFileID);
     });
 }
 
@@ -5454,3 +5639,183 @@ function finishScriptCardLoader(
         }, 2000);
     }
 }
+
+
+/* =========================================
+   MUGEN — GLOBAL DRIVE LOADING SYSTEM
+========================================= */
+
+let driveLoaderTimer = null;
+let driveLoaderHideTimer = null;
+let driveLoaderStartedAt = 0;
+
+function ensureDriveCardsLoader() {
+    let loader = document.getElementById(
+        'driveCardsLoader'
+    );
+
+    if (loader) return loader;
+
+    const grid = document.getElementById('bottomGrid');
+
+    if (!grid || !grid.parentNode) return null;
+
+    loader = document.createElement('div');
+
+    loader.id = 'driveCardsLoader';
+    loader.hidden = true;
+
+    loader.setAttribute('role', 'status');
+    loader.setAttribute('aria-live', 'polite');
+
+    loader.innerHTML = `
+        <div class="drive-loader-header">
+            <span id="driveLoaderTitle">
+                SYNCHRONIZING DRIVE...
+            </span>
+
+            <span id="driveLoaderElapsed">0s</span>
+        </div>
+
+        <div class="drive-loader-track">
+            <div class="drive-loader-fill"></div>
+        </div>
+
+        <div
+            class="drive-loader-description"
+            id="driveLoaderDescription"
+        >
+            Retrieving card metadata...
+        </div>
+
+        <button
+            id="driveLoaderRetry"
+            class="manga-btn"
+            onclick="loadUserScripts({
+                silent: false,
+                force: true
+            })"
+            hidden
+        >
+            RETRY CONNECTION
+        </button>
+    `;
+
+    grid.parentNode.insertBefore(loader, grid);
+
+    return loader;
+}
+
+function startDriveCardsLoader() {
+    const loader = ensureDriveCardsLoader();
+
+    if (!loader) return;
+
+    clearInterval(driveLoaderTimer);
+    clearTimeout(driveLoaderHideTimer);
+
+    driveLoaderStartedAt = Date.now();
+
+    loader.hidden = false;
+    loader.dataset.state = 'loading';
+
+    document.getElementById(
+        'driveLoaderTitle'
+    ).textContent = 'SYNCHRONIZING DRIVE...';
+
+    document.getElementById(
+        'driveLoaderDescription'
+    ).textContent =
+        'Retrieving Userscripts & Random Text...';
+
+    document.getElementById(
+        'driveLoaderElapsed'
+    ).textContent = '0s';
+
+    document.getElementById(
+        'driveLoaderRetry'
+    ).hidden = true;
+
+    driveLoaderTimer = setInterval(() => {
+        const seconds = Math.floor(
+            (Date.now() - driveLoaderStartedAt) / 1000
+        );
+
+        document.getElementById(
+            'driveLoaderElapsed'
+        ).textContent = seconds + 's';
+
+        if (seconds >= 10) {
+            loader.dataset.state = 'slow';
+
+            document.getElementById(
+                'driveLoaderTitle'
+            ).textContent =
+                'STILL WAITING FOR DRIVE...';
+
+            document.getElementById(
+                'driveLoaderDescription'
+            ).textContent =
+                'Google is taking longer than expected.';
+        }
+    }, 1000);
+}
+
+function finishDriveCardsLoader(
+    success,
+    message = ''
+) {
+    const loader = ensureDriveCardsLoader();
+
+    clearInterval(driveLoaderTimer);
+    clearTimeout(driveLoaderHideTimer);
+
+    if (!loader) return;
+
+    loader.hidden = false;
+
+    const title = document.getElementById(
+        'driveLoaderTitle'
+    );
+
+    const description = document.getElementById(
+        'driveLoaderDescription'
+    );
+
+    const retry = document.getElementById(
+        'driveLoaderRetry'
+    );
+
+    document.getElementById(
+        'driveLoaderElapsed'
+    ).textContent =
+        ((Date.now() - driveLoaderStartedAt) / 1000)
+        .toFixed(1) + 's';
+
+    if (success) {
+        loader.dataset.state = 'success';
+
+        title.textContent =
+            'SYNCHRONIZATION COMPLETE';
+
+        description.textContent =
+            userScripts.length + ' Drive cards loaded.';
+
+        retry.hidden = true;
+
+        driveLoaderHideTimer = setTimeout(() => {
+            loader.hidden = true;
+        }, 2000);
+
+    } else {
+        loader.dataset.state = 'error';
+
+        title.textContent = 'CONNECTION FAILED';
+
+        description.textContent =
+            message || 'Unable to retrieve Drive cards.';
+
+        retry.hidden = false;
+    }
+}
+
