@@ -5862,3 +5862,84 @@ body.workshop-editor-open {
     }
 }
 
+/* =====================================================
+   MUGEN — BLUE HOLE / BANCHO SUSHI (opt-in visual layer)
+   Original Manga rules above remain intact.
+===================================================== */
+#mugenDaveOcean[hidden], #mugenDaveArt[hidden], #mugenDavePhase[hidden] { display:none !important; }
+.mugen-theme-picker { position:relative; z-index:3; display:flex; flex-wrap:wrap; align-items:center; gap:5px; margin:14px 0 0; padding:5px 6px; border:2px solid var(--ink-black); background:var(--bg-paper); color:var(--ink-black); font-size:10px; font-weight:900; box-shadow:2px 2px var(--ink-black); }
+.mugen-theme-picker select { flex:1; min-width:0; font:inherit; color:inherit; background:var(--bg-paper); border:1px solid var(--ink-black); padding:4px; cursor:pointer; }
+#mugenDavePhase { flex-basis:100%; text-align:center; font-size:9px; letter-spacing:1px; }
+html[data-mugen-theme="dave"] { --dave-deep:#0b3349; --dave-panel:rgba(12,54,74,.90); --dave-surface:#174e63; --dave-edge:#69b6bb; --dave-paper:#daeddf; --dave-ink:#203d42; --dave-light:#fff7df; --dave-muted:#c6e6e2; --dave-gold:#ffda86; --dave-shadow:#092737; --bg-paper:var(--dave-paper); --ink-black:var(--dave-ink); --screentone:transparent; }
+html[data-mugen-theme="dave"][data-dave-phase="night"] { --dave-deep:#252434; --dave-panel:rgba(58,39,31,.91); --dave-surface:#624432; --dave-edge:#c79b64; --dave-paper:#f0d5a5; --dave-ink:#39271e; --dave-light:#fff5df; --dave-muted:#f0d2ac; --dave-gold:#ffd178; --dave-shadow:#2a1d1c; }
+html[data-mugen-theme="dave"] body { background:var(--dave-deep) !important; color:var(--dave-light); }
+html[data-mugen-theme="dave"] #dynamicWallpaperVideo { display:none !important; }
+#mugenDaveOcean { position:fixed; inset:0; width:100%; height:100%; z-index:0; pointer-events:none; image-rendering:pixelated; object-fit:cover; }
+html[data-mugen-theme="dave"] .portal-container { position:relative; z-index:1; background:transparent !important; border-color:var(--dave-shadow); box-shadow:none; }
+html[data-mugen-theme="dave"] :is(.sidebar-panel,.manga-panel) { background:var(--dave-panel) !important; color:var(--dave-light); border:3px solid var(--dave-edge); box-shadow:4px 4px var(--dave-shadow),inset 0 0 0 2px #ffffff16; }
+html[data-mugen-theme="dave"] :is(.sidebar-panel,.manga-panel)::before,html[data-mugen-theme="dave"] :is(.sidebar-panel,.manga-panel)::after { background:none !important; }
+html[data-mugen-theme="dave"] .manga-logo { background:#f4dca7 !important; color:#392b20 !important; border:4px solid #a97945; box-shadow:inset 0 0 0 2px #fff0c9,3px 3px var(--dave-shadow); transform:none; animation:none !important; text-shadow:none !important; }
+html[data-mugen-theme="dave"] :is(.manga-kanji,.manga-datetime,.manga-clock) { color:#392b20 !important; text-shadow:none !important; animation:none !important; filter:none !important; }
+html[data-mugen-theme="dave"] .mugen-theme-picker { border-color:var(--dave-edge); background:var(--dave-surface); color:var(--dave-light); box-shadow:2px 2px var(--dave-shadow); }
+html[data-mugen-theme="dave"] .mugen-theme-picker select { background:var(--dave-paper); color:var(--dave-ink); border-color:var(--dave-edge); }
+html[data-mugen-theme="dave"] .nav-links { gap:9px; margin-top:14px; }
+html[data-mugen-theme="dave"] .nav-links a { color:var(--dave-ink) !important; background:var(--dave-paper) !important; border:3px solid var(--dave-edge); box-shadow:3px 3px var(--dave-shadow),inset 0 0 0 2px #fff7d5; clip-path:none; transform:none; left:0; top:0; text-shadow:none !important; animation:none !important; padding-inline:26px; transition:transform .16s,box-shadow .16s; }
+html[data-mugen-theme="dave"] .nav-links a :is(.label-jp,.label-en,.bilingual-label) { color:var(--dave-ink) !important; text-shadow:none !important; -webkit-text-stroke:0; filter:none !important; animation:none !important; }
+html[data-mugen-theme="dave"] .nav-links a:is(:hover,.active) { background:var(--dave-gold) !important; color:#35291e !important; border-color:#e5aa54; box-shadow:4px 4px #ac713a; transform:translateX(3px); }
+html[data-mugen-theme="dave"] .nav-links a.active { animation:dave-nav-float 2s steps(5) infinite !important; }
+html[data-mugen-theme="dave"] .nav-links a::before { width:28px; height:23px; border:0; left:1px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 24'%3E%3Cpath d='M1 4H5V7H9V9H13V5H23V7H27V10H31V15H27V19H13V16H9V18H5V21H1V15H4V10H1Z' fill='%23cb843d'/%3E%3Cpath d='M12 8H24V10H28V15H23V17H12Z' fill='%23f4b64f'/%3E%3Cpath d='M12 13H27V16H12Z' fill='%23ffe1a0'/%3E%3Cpath d='M23 8H27V12H23Z' fill='white'/%3E%3Cpath d='M25 9H27V12H25Z' fill='%23233d41'/%3E%3C/svg%3E") center/contain no-repeat !important; transform:translateY(-50%); box-shadow:none; animation:none; }
+html[data-mugen-theme="dave"][data-dave-phase="night"] .nav-links a::before { background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 24'%3E%3Cpath d='M4 10H28V21H4Z' fill='%23fff0ce' stroke='%23a37b50'/%3E%3Cpath d='M2 6H30V12H2Z' fill='%23d77b59'/%3E%3Cpath d='M5 7H27V9H5Z' fill='%23f9be94'/%3E%3Cpath d='M8 14H10V16H8ZM18 16H20V18H18Z' fill='%23cdbd9b'/%3E%3C/svg%3E") !important; }
+html[data-mugen-theme="dave"] .nav-links a:is(:hover,.active)::before { opacity:1; left:1px; animation:dave-marker .8s steps(4) infinite alternate; }
+html[data-mugen-theme="dave"] .nav-links a:is(:hover,.active)::after { opacity:1; right:6px; color:#65401f; text-shadow:none; transform:translateY(-50%); animation:dave-arrow .6s steps(3) infinite alternate; }
+html[data-mugen-theme="dave"] .blank-character-frame { background:var(--dave-deep) !important; border:3px solid var(--dave-edge); box-shadow:3px 3px var(--dave-shadow); width:100%; max-width:190px; height:auto; aspect-ratio:190/160; flex-shrink:1; min-height:55px; overflow:hidden; transform:none !important; }
+#mugenDaveArt { display:block; width:100%; height:100%; object-fit:cover; image-rendering:pixelated; }
+html[data-mugen-theme="dave"] .blank-character-frame:hover { outline:2px solid var(--dave-gold); }
+html[data-mugen-theme="dave"] .panel-header h3 { color:var(--dave-light) !important; background:var(--dave-surface) !important; border-left:5px solid var(--dave-gold) !important; padding:6px 10px !important; transform:none; animation:none !important; text-shadow:none !important; filter:none; }
+html[data-mugen-theme="dave"] .panel-header h3::before,html[data-mugen-theme="dave"] .panel-header h3::after { display:none !important; }
+html[data-mugen-theme="dave"] .panel-header h3 :is(.label-jp,.label-en,.bilingual-label) { color:var(--dave-light) !important; animation:none !important; rotate:none; text-shadow:none !important; -webkit-text-stroke:0; filter:none !important; }
+html[data-mugen-theme="dave"] :is(textarea,input:not([type=checkbox]):not([type=radio]):not([type=range]),select) { color:var(--dave-ink); background:var(--dave-paper); border-color:var(--dave-edge); caret-color:#875021; }
+html[data-mugen-theme="dave"] :is(#primaryGasArea,#sheetPayloadArea,#systemLogsArea) { color:var(--dave-light) !important; background:var(--dave-surface) !important; border-color:var(--dave-edge) !important; caret-color:var(--dave-gold); text-shadow:none !important; }
+html[data-mugen-theme="dave"] :is(#primaryGasArea,#sheetPayloadArea,#systemLogsArea)::placeholder { color:var(--dave-muted); opacity:1; }
+html[data-mugen-theme="dave"] .manga-btn { background:#f6dca8 !important; color:#3b2d20 !important; border:2px solid #987343 !important; box-shadow:0 2px #65462b; text-shadow:none !important; animation:none !important; clip-path:none; transition:transform .15s,background .15s; }
+html[data-mugen-theme="dave"] .manga-btn:hover:not(:disabled) { background:#fff0c7 !important; color:#302318 !important; transform:translateY(-3px); }
+html[data-mugen-theme="dave"] .manga-btn:active:not(:disabled) { transform:translateY(2px); box-shadow:none; }
+html[data-mugen-theme="dave"] .manga-btn.primary-save { background:#c5e9bd !important; color:#274829 !important; border-color:#628b5d !important; }
+html[data-mugen-theme="dave"] .manga-btn.danger { background:#f1c2af !important; color:#72281e !important; border-color:#aa6554 !important; }
+html[data-mugen-theme="dave"] .manga-btn:disabled { opacity:.65; }
+html[data-mugen-theme="dave"] :is(.snippet-card,.prediction-card,.grimoire-archive-card,.grimoire-description-card,.search-history-pill,.wallpaper-card) { background:var(--dave-paper) !important; color:var(--dave-ink) !important; border-color:var(--dave-edge) !important; box-shadow:3px 3px var(--dave-shadow); background-image:none !important; }
+html[data-mugen-theme="dave"] :is(.snippet-card,.prediction-card,.grimoire-archive-card,.grimoire-description-card) :is(strong,h4,p,.prediction-card-content,.grimoire-description-text) { color:var(--dave-ink) !important; text-shadow:none; }
+html[data-mugen-theme="dave"] :is(.snippet-card,.prediction-card) { rotate:none; }
+html[data-mugen-theme="dave"] :is(.snippet-card,.prediction-card):hover { transform:translateY(-4px) !important; }
+html[data-mugen-theme="dave"] .snippet-card.active-card { background:#ffedb1 !important; color:#382b20 !important; border-color:#e8a74e !important; box-shadow:4px 4px #b67d3d; }
+html[data-mugen-theme="dave"] .snippet-card.active-card::before,html[data-mugen-theme="dave"] .snippet-card.sticky-note-card::after { background:#e7a74f !important; color:#302318 !important; }
+html[data-mugen-theme="dave"] .prediction-card::before,html[data-mugen-theme="dave"] .prediction-card::after { opacity:.13; }
+html[data-mugen-theme="dave"] .prediction-card-expired { background:#c3c9bd !important; color:#37433f !important; }
+html[data-mugen-theme="dave"] .prediction-card-expired .prediction-card-title { background:#37433f !important; color:#fff8e4 !important; }
+html[data-mugen-theme="dave"] .prediction-card-timer.timer-live { background:#c5e9bd !important; color:#274829 !important; }
+html[data-mugen-theme="dave"] .prediction-card-timer.timer-dead { background:#4a514c !important; color:#fff5dd !important; }
+html[data-mugen-theme="dave"] :is(#sheetArchiveArea,#searchSuggestions,.search-suggestions,.modal-panel,.wallpaper-panel,.image-archive-panel,.jrpg-toast-bubble,.drive-loader-description) { background:var(--dave-paper) !important; color:var(--dave-ink) !important; border-color:var(--dave-edge) !important; }
+html[data-mugen-theme="dave"] :is(.modal-panel,.wallpaper-panel,.image-archive-panel) { box-shadow:5px 5px var(--dave-shadow) !important; }
+html[data-mugen-theme="dave"] :is(#devToolsTable,#devToolsTableWrapper) { color:var(--dave-light); }
+html[data-mugen-theme="dave"] #devToolsTable th { background:var(--dave-paper); color:var(--dave-ink); }
+html[data-mugen-theme="dave"] #devToolsTable td { border-color:var(--dave-edge); }
+html[data-mugen-theme="dave"] #devToolsTable tr:nth-child(even) { background:var(--dave-surface); }
+html[data-mugen-theme="dave"] #devToolsTable :is(input,textarea),html[data-mugen-theme="dave"] .workshop-description-editor.is-expanded { background:var(--dave-paper) !important; color:var(--dave-ink) !important; border-color:var(--dave-edge) !important; }
+html[data-mugen-theme="dave"] #devToolsAddForm { color:var(--dave-ink); }
+html[data-mugen-theme="dave"] .chess-square { background:#f4dfb3; color:#211d17; }
+html[data-mugen-theme="dave"] .chess-square.dark-tile { background:#a77d50; color:#211d17; }
+html[data-mugen-theme="dave"] :is(.drive-loader-track,.script-loader-track) { background:#243e4d !important; border-color:var(--dave-edge); }
+html[data-mugen-theme="dave"] :is(.drive-loader-fill,.script-loader-fill) { background:#58c9bc; }
+html[data-mugen-theme="dave"] .jrpg-toast-character { opacity:0 !important; }
+html[data-mugen-theme="dave"] .jrpg-character-wrap { background:var(--dave-surface); border:2px solid var(--dave-edge); }
+html[data-mugen-theme="dave"] .jrpg-character-wrap::after { content:'◆'; position:absolute; inset:0; display:grid; place-items:center; color:var(--dave-gold); font-size:28px; pointer-events:none; }
+html[data-mugen-theme="dave"] textarea.workspace-swap { animation:dave-reveal .42s steps(8) !important; }
+html[data-mugen-theme="dave"] textarea.page-turn { transform:translateY(-7px) scale(.99); opacity:.15; }
+html[data-mugen-theme="dave"] #sheetPayloadArea.search-copy-disappear { animation:dave-copy .46s steps(8) forwards !important; }
+@keyframes dave-reveal { from { opacity:.2; clip-path:inset(0 0 85% 0); } to { opacity:1; clip-path:inset(0); } }
+@keyframes dave-copy { from { opacity:1; clip-path:inset(0); } to { opacity:0; clip-path:inset(100% 0 0 0); } }
+@keyframes dave-nav-float { 0%,100% { transform:translateX(3px); } 50% { transform:translate(3px,-2px); } }
+@keyframes dave-marker { to { transform:translateY(calc(-50% - 3px)); } }
+@keyframes dave-arrow { to { transform:translate(3px,-50%); } }
+@media(max-width:768px) { .mugen-theme-picker { margin-top:5px; padding:3px 5px; gap:4px; } .mugen-theme-picker select { flex:0 1 auto; padding:2px 5px; } #mugenDavePhase { flex:1; font-size:8px; } html[data-mugen-theme="dave"] .nav-links { margin-top:5px; gap:7px; } html[data-mugen-theme="dave"] .nav-links a { padding-inline:13px; } html[data-mugen-theme="dave"] .nav-links a::before { width:15px;height:15px; left:-1px; } html[data-mugen-theme="dave"] .nav-links a::after { right:1px; font-size:8px; } }
+@media(max-height:800px) and (min-width:769px) { html[data-mugen-theme="dave"] .sidebar-panel { padding:10px; } html[data-mugen-theme="dave"] .nav-links { gap:6px; } html[data-mugen-theme="dave"] .nav-links a { padding-block:8px; } html[data-mugen-theme="dave"] .blank-character-frame { max-width:145px; } }
+@media(prefers-reduced-motion:reduce) { html[data-mugen-theme="dave"] :is(.nav-links a,.nav-links a::before,.nav-links a::after,.manga-btn) { animation:none !important; transition:none !important; } }
