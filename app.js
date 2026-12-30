@@ -5822,32 +5822,64 @@ function finishDriveCardsLoader(
     }
 }
 
-/* MUGEN — optional Blue Hole theme. Existing app logic is unchanged. */
+/* MUGEN — Approved V4 animated wallpapers and phase-specific GIFs. */
 const MugenDave = (() => {
     const KEY = 'mugenVisualTheme';
-    let mode = 'manga', phase = '', raf = 0, timer = 0, art = 0, last = 0;
-    let bg, avatar, selector, label;
+    const ASSETS = {
+        day: { wallpaper: 'assets/blue-hole.gif', still: 'assets/blue-hole-still.png', avatar: 'https://media.tenor.com/ObhvDACeYLoAAAAM/dave-the-diver-happy-cheer-clap-supportive.gif', label: 'BLUE HOLE · DIVING' },
+        night: { wallpaper: 'assets/bancho-sushi.gif', still: 'assets/bancho-sushi-still.png', avatar: 'https://media1.tenor.com/m/v54heRd4JT8AAAAd/bancho-dave-the-diver.gif', label: 'BANCHO SUSHI · OPEN' }
+    };
+    let mode = 'manga', phase = '', bg, avatar, selector, label;
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
     const clock = new Intl.DateTimeFormat('en-GB', {timeZone:'Asia/Jakarta',hour:'2-digit',hourCycle:'h23'});
-    const getPhase = () => { const h = Number(clock.format(new Date())); return h >= 6 && h < 18 ? 'day' : 'night'; };
-    const box = (c,x,y,w,h,color) => {c.fillStyle=color;c.fillRect(Math.round(x),Math.round(y),Math.ceil(w),Math.ceil(h));};
-    function poly(c,points,color){c.fillStyle=color;c.beginPath();points.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath();c.fill();}
-    function ellipse(c,x,y,rx,ry,color){c.fillStyle=color;c.beginPath();c.ellipse(x,y,rx,ry,0,0,Math.PI*2);c.fill();}
-    function fish(c,x,y,s,t,color,dir=1){c.save();c.translate(Math.round(x),Math.round(y));c.scale(s*dir,s);let wag=Math.sin(t*9)*3;poly(c,[[-10,0],[-20,-8+wag],[-18,0],[-20,8+wag]],color);poly(c,[[-12,0],[-7,-7],[6,-8],[14,-4],[18,0],[10,6],[-7,6]],color);poly(c,[[-8,3],[13,1],[9,5],[-6,5]],'#ead5a3');poly(c,[[-4,-5],[0,-12],[7,-6]],color);box(c,10,-4,4,4,'#fdf9d8');box(c,12,-3,2,3,'#16323d');c.restore();}
-    function shark(c,x,y,s,t,dir){c.save();c.translate(Math.round(x),Math.round(y));c.scale(s*dir,s);let wag=Math.sin(t*3)*3;poly(c,[[-34,0],[-54,-17+wag],[-48,-2],[-54,17+wag],[-32,5]],'#476e84');poly(c,[[-38,1],[-20,-9],[10,-11],[31,-5],[43,1],[31,7],[6,12],[-22,7]],'#7194a4');poly(c,[[-10,-8],[-1,-27],[14,-10]],'#476a80');poly(c,[[2,7],[12,25],[21,7]],'#42657b');poly(c,[[-25,3],[43,1],[30,8],[4,12]],'#c4d7d1');box(c,29,-4,3,3,'#122c3b');box(c,34,4,7,1,'#3c5360');for(let i=0;i<4;i++)box(c,15+i*3,-2,1,6,'#466271');c.restore();}
-    function jelly(c,x,y,s,t){c.save();c.translate(x,y);c.scale(s,s);ellipse(c,0,0,12+Math.sin(t*3),8,'#b19bc9');box(c,-10,1,20,3,'#dbc1e2');for(let i=0;i<6;i++)for(let j=0;j<8;j++)box(c,-9+i*3.5+Math.sin(t*3+j*.5+i)*2,4+j*3,1,3,'#bba0d4');c.restore();}
-    function diver(c,x,y,s,t){c.save();c.translate(Math.round(x),Math.round(y+Math.sin(t*2)*3));c.scale(s,s);box(c,-18,-12,28,23,'#263c50');box(c,-16,-15,12,28,'#edbd50');box(c,-13,-12,3,23,'#fff0a1');box(c,6,-13,18,15,'#e8ad76');box(c,5,-16,18,6,'#583e33');box(c,9,-10,18,9,'#8ddde1');box(c,20,-8,3,4,'#213b4c');box(c,20,1,7,4,'#21333d');box(c,-4,5,19,6,'#435e72');box(c,12,6,10,5,'#e8ad76');let k=Math.sin(t*8)*5;poly(c,[[-18,3],[-34,k],[-40,5+k],[-35,11+k],[-15,10]],'#38556a');box(c,-47,5+k,13,5,'#f0c650');poly(c,[[-18,-4],[-35,-8-k],[-43,-6-k],[-40,-1-k],[-17,4]],'#466174');box(c,-49,-9-k,12,5,'#f0c650');c.restore();}
-    function person(c,x,y,s,t,kind,dir=1,walk=true){c.save();c.translate(Math.round(x),Math.round(y));c.scale(s*dir,s);let k=walk?Math.sin(t*12)*3:0;let shirt=['#f5e9d1','#315b76','#b76b55','#83995e','#d8aa61'][kind%5],skin=kind===0?'#ae7a56':'#e3b286';box(c,-6,-25,12,12,skin);box(c,-7,-28,14,6,kind===0?'#f3e8d5':'#45372e');box(c,3,-21,2,2,'#2c302c');box(c,-8,-13,16,17,shirt);box(c,6,-11,4,10,skin);box(c,-7,4+Math.max(0,k),6,10,'#303c49');box(c,1,4+Math.max(0,-k),6,10,'#303c49');box(c,-8,12+Math.max(0,k),9,4,'#2b2929');box(c,0,12+Math.max(0,-k),9,4,'#2b2929');if(kind===0){box(c,-7,-32,14,6,'#fff2da');box(c,-4,-36,8,5,'#fff2da');box(c,-5,-12,10,16,'#ffefd6');}c.restore();}
-    function ocean(c,w,h,t,variant=-1){let g=c.createLinearGradient(0,0,0,h);g.addColorStop(0,'#55c4d0');g.addColorStop(.35,'#1b83a6');g.addColorStop(1,'#082d4d');c.fillStyle=g;c.fillRect(0,0,w,h);for(let i=0;i<6;i++){let x=i*w/5+Math.sin(t*.3+i)*12;poly(c,[[x,0],[x+22,0],[x+100,h],[x+42,h]],'#d0f7df18');}for(let x=0;x<w;x+=5)box(c,x,3+Math.sin(x*.05+t)*3,5,2,'#d0f7df66');for(let i=0;i<12;i++){let x=i*w/10,y=h*.72+Math.sin(i*2)*h*.12;poly(c,[[x-40,h],[x-25,y+10],[x+4,y-8],[x+29,y],[x+46,h]],i%2?'#255f75':'#1c4965');}poly(c,[[0,h*.92],[w*.2,h*.87],[w*.4,h*.95],[w*.65,h*.88],[w,h*.93],[w,h],[0,h]],'#a9a886');for(let i=0;i<35;i++){let x=i*w/34,ht=12+i*7%32;for(let j=0;j<ht;j+=3){let a=Math.sin(t*1.8+j*.14+i)*2;let color=['#3c8a73','#45a58d','#bd778a'][i%3];box(c,x+a,h-5-j,3,4,color);if(j%9===0)box(c,x-4+a,h-5-j,10,2,color);}}for(let school=0;school<4;school++)for(let i=0;i<8;i++){let dir=school%2?-1:1;let p=(t*(12+school*3)+i*19+school*97)%(w+110)-55;fish(c,dir===1?p:w-p,h*(.16+school*.17)+Math.sin(i*1.2+t+school)*8,.4+school*.12,t,['#f5cc6e','#83d5d1','#c2afda','#e99877'][school],dir);}shark(c,w+65-(t*15%(w+130)),h*.44,1.2,t,-1);shark(c,(t*9+100)%(w+140)-70,h*.72,.8,t,1);for(let i=0;i<3;i++)jelly(c,w*(.16+i*.34)+Math.sin(t*.4+i)*12,h*.31+Math.sin(t*.7+i)*8,.75,t);if(variant===1)shark(c,w*.5+Math.sin(t*.5)*15,h*.52,1.45,t,1);else if(variant===2)jelly(c,w*.5,h*.42,2.4,t);else diver(c,w*.48+Math.sin(t*.6)*w*.17,h*.55,variant===0?1.5:1.15,t);for(let i=0;i<28;i++){let x=i*47%w,y=h-(t*(7+i%3)+i*23)%h;c.strokeStyle='#d6f4e7aa';c.strokeRect(Math.round(x+Math.sin(t+i)*4),Math.round(y),2+i%3,2+i%3);}}
-    function sushi(c,w,h,t,variant=-1){let g=c.createLinearGradient(0,0,0,h);g.addColorStop(0,'#191f3b');g.addColorStop(1,'#3c6572');c.fillStyle=g;c.fillRect(0,0,w,h);ellipse(c,w*.82,h*.17,14,14,'#f4dfb2');for(let i=0;i<25;i++)box(c,i*47%w,i*19%Math.max(12,h*.33),1,1,'#f3e6ce');box(c,0,h*.34,w,h*.22,'#285b72');for(let i=0;i<12;i++)box(c,(i*53+t*3)%w,h*.38+i%5*5,24,1,'#7ca3ab');box(c,0,0,w,14,'#684835');box(c,0,14,w,8,'#a04b42');for(let i=0;i<5;i++){let x=19+i*(w-38)/4;ellipse(c,x,36,22,22,'#ffb45d19');box(c,x-7,23,14,23,'#bd673b');box(c,x-5,25,10,19,'#ffd18a');box(c,x-8,22,16,3,'#704632');box(c,x-8,44,16,3,'#704632');}box(c,5,22,8,h,'#765137');box(c,w-13,22,8,h,'#765137');box(c,0,h*.53,w,h*.47,'#95683e');for(let y=h*.57;y<h;y+=9)box(c,0,y,w,1,'#62432d');person(c,w*.5+Math.sin(t*.6)*w*.12,h*.45,1.1,t,0,Math.cos(t*.6)>0?1:-1,true);box(c,0,h*.48,w,h*.13,'#b68150');box(c,0,h*.48,w,4,'#efc08b');box(c,0,h*.59,w,3,'#69442c');let seats=w<220?3:7;for(let i=0;i<seats;i++){let x=w*(i+1)/(seats+1);box(c,x-8,h*.74,16,5,'#d2935a');box(c,x-5,h*.77,2,10,'#65432c');box(c,x+4,h*.77,2,10,'#65432c');if(i!==1){person(c,x,h*.67,.9,t,i%4+1,-1,false);box(c,x-6,h*.5,12,3,'#f7ecd6');box(c,x-4,h*.48,8,3,'#df8964');}}for(let i=0;i<2;i++){let p=(t+i*5)%(14+i*4)/(14+i*4),d=p<.5?1:-1,x=15+(p<.5?p*2:2-p*2)*(w-30);person(c,x,h*.88,1.1,t,i===0?0:3,d,true);if(i===0){box(c,x+d*13-7,h*.88-10,14,3,'#f6e3c0');box(c,x+d*13-5,h*.88-13,10,3,'#db825c');}}if(variant===1){person(c,w*.5,h*.78,1.9,t,0,1,false);box(c,w*.65,h*.6,18,4,'#f5ead4');box(c,w*.67,h*.57,12,3,'#df8766');}if(variant===2){box(c,w*.28,h*.76,w*.44,12,'#efdfbb');box(c,w*.33,h*.69,w*.34,9,'#e78e67');for(let i=0;i<5;i++)box(c,w*.34+i*w*.06,h*.7,2,6,'#f7bc9c');}}
-    function draw(ts){raf=0;if(mode!=='dave'||document.hidden)return;if(ts-last>=50||!last){last=ts;const t=reduced.matches?0:ts/1000;for(const [el,v] of [[bg,-1],[avatar,art]]){if(!el||!el.getClientRects().length)continue;const c=el.getContext('2d');c.imageSmoothingEnabled=false;(phase==='day'?ocean:sushi)(c,el.width,el.height,t,v);}}if(!reduced.matches)raf=requestAnimationFrame(draw);}
-    function start(){if(!raf&&mode==='dave'&&!document.hidden){last=0;raf=requestAnimationFrame(draw);}}
-    function stop(){if(raf)cancelAnimationFrame(raf);raf=0;}
-    function syncWallpaper(){const style=document.getElementById('dynamicWallpaperStyle'),video=document.getElementById('dynamicWallpaperVideo');if(style)style.media=mode==='dave'?'not all':'';if(video){if(mode==='dave'){video.pause();}else if(video.paused){video.play().catch(()=>{});}}}
-    function syncPhase(){if(mode!=='dave')return;const next=getPhase();if(phase!==next){phase=next;document.documentElement.dataset.davePhase=phase;label.textContent=phase==='day'?'BLUE HOLE · DIVING':'BANCHO SUSHI · OPEN';art=Math.floor(Math.random()*3);stop();start();}syncWallpaper();}
-    function select(value){mode=value==='dave'?'dave':'manga';document.documentElement.dataset.mugenTheme=mode;try{localStorage.setItem(KEY,mode)}catch(_){}selector.value=mode;label.hidden=mode!=='dave';bg.hidden=avatar.hidden=mode!=='dave';if(mode==='dave'){phase='';syncPhase();start();}else{stop();delete document.documentElement.dataset.davePhase;syncWallpaper();const f=document.querySelector('.blank-character-frame');if(f&&!f.style.backgroundImage)changeToRandomGif();} }
-    function shuffle(){if(mode!=='dave')return false;art=(art+1+Math.floor(Math.random()*2))%3;stop();start();return true;}
-    function init(){selector=document.getElementById('mugenThemeSelect');label=document.getElementById('mugenDavePhase');bg=document.getElementById('mugenDaveOcean');avatar=document.getElementById('mugenDaveArt');if(!selector||!label||!bg||!avatar)return;let saved='manga';try{saved=localStorage.getItem(KEY)||'manga'}catch(_){}selector.addEventListener('change',()=>select(selector.value));document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();else{syncPhase();start();}});reduced.addEventListener('change',()=>{stop();start()});select(saved);timer=setInterval(syncPhase,1000);}
-    return {init,shuffle,syncWallpaper,isActive:()=>mode==='dave'};
+    function getPhase() { const h = Number(clock.format(new Date())); return h >= 6 && h < 18 ? 'day' : 'night'; }
+    function syncWallpaper() {
+        const style = document.getElementById('dynamicWallpaperStyle');
+        const video = document.getElementById('dynamicWallpaperVideo');
+        if (style) style.media = mode === 'dave' ? 'not all' : '';
+        if (video) { if (mode === 'dave') video.pause(); else if (video.paused) video.play().catch(()=>{}); }
+    }
+    function syncPhase(force = false) {
+        if (mode !== 'dave') return;
+        const next = getPhase();
+        if (phase !== next || force) {
+            phase = next;
+            document.documentElement.dataset.davePhase = phase;
+            const asset = ASSETS[phase];
+            label.textContent = asset.label;
+            bg.src = reduced.matches ? asset.still : asset.wallpaper;
+            avatar.hidden = reduced.matches;
+            if (reduced.matches) avatar.removeAttribute('src');
+            else avatar.src = asset.avatar;
+        }
+        syncWallpaper();
+    }
+    function select(value) {
+        mode = value === 'dave' ? 'dave' : 'manga';
+        document.documentElement.dataset.mugenTheme = mode;
+        try { localStorage.setItem(KEY, mode); } catch (_) {}
+        selector.value = mode;
+        label.hidden = bg.hidden = avatar.hidden = mode !== 'dave';
+        if (mode === 'dave') { phase = ''; syncPhase(); }
+        else {
+            bg.removeAttribute('src'); avatar.removeAttribute('src');
+            delete document.documentElement.dataset.davePhase; syncWallpaper();
+            const f = document.querySelector('.blank-character-frame');
+            if (f && !f.style.backgroundImage) changeToRandomGif();
+        }
+    }
+    function shuffle() { return mode === 'dave'; } // One approved avatar per phase.
+    function init() {
+        selector = document.getElementById('mugenThemeSelect'); label = document.getElementById('mugenDavePhase');
+        bg = document.getElementById('mugenDaveOcean'); avatar = document.getElementById('mugenDaveArt');
+        if (!selector || !label || !bg || !avatar) return;
+        let saved = 'manga'; try { saved = localStorage.getItem(KEY) || 'manga'; } catch (_) {}
+        selector.addEventListener('change', () => select(selector.value));
+        document.addEventListener('visibilitychange', () => { if (!document.hidden) syncPhase(); });
+        reduced.addEventListener('change', () => syncPhase(true));
+        avatar.addEventListener('error', () => { avatar.hidden = true; });
+        select(saved); setInterval(() => syncPhase(), 1000);
+    }
+    return {init, shuffle, syncWallpaper, isActive: () => mode === 'dave'};
 })();
-if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',MugenDave.init,{once:true});else MugenDave.init();
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', MugenDave.init, {once:true}); else MugenDave.init();
