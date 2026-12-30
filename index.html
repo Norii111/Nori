@@ -15,6 +15,7 @@
 </head>
 <body>
  
+    <canvas id="mugenDaveOcean" width="800" height="450" aria-hidden="true" hidden></canvas>
     <div class="portal-container">
         <aside class="sidebar-panel">
         <div class="manga-logo font-glitch">
@@ -30,6 +31,7 @@
     </div>
 </div>
             
+            <div class="mugen-theme-picker"><label for="mugenThemeSelect">THEME</label><select id="mugenThemeSelect"><option value="manga">Original Manga</option><option value="dave">Dave the Diver</option></select><span id="mugenDavePhase" hidden></span></div>
             <nav class="nav-links">
     <a href="#" class="active" onclick="switchTab('dashboard')">
         <span class="bilingual-label">
@@ -66,7 +68,7 @@
         </span>
     </a>
 </nav>
-            <div class="blank-character-frame sidebar-art"></div>
+            <div class="blank-character-frame sidebar-art"><canvas id="mugenDaveArt" width="190" height="160" aria-hidden="true" hidden></canvas></div>
         </aside>
 
         <main class="main-content" id="dashboardTab">
