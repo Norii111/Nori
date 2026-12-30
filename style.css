@@ -5996,3 +5996,32 @@ html[data-mugen-theme="dave"]
         5px 5px 0 #465d69,
         0 0 12px #93aab650 !important;
 }
+
+/* DAVE THE DIVER — BANCHO NOTIFICATION */
+
+html[data-mugen-theme="dave"]
+.jrpg-toast-character {
+    content: url("./assets/bancho-toast.png");
+    opacity: 1 !important;
+    image-rendering: pixelated;
+}
+
+html[data-mugen-theme="dave"]
+.jrpg-character-wrap {
+    background: transparent !important;
+    border: none !important;
+}
+
+html[data-mugen-theme="dave"]
+.jrpg-character-wrap::after {
+    content: none !important;
+    display: none !important;
+}
+
+html[data-mugen-theme="dave"]
+.jrpg-toast-bubble::before {
+    content: "BANCHO" !important;
+    background: #39291d !important;
+    color: #fff0ce !important;
+    border-color: #39291d !important;
+}
