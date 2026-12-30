@@ -5968,3 +5968,31 @@ html[data-mugen-theme="dave"]
     -webkit-text-fill-color: #dedede !important;
     background: #37433f !important;
 }
+
+/* DAVE THE DIVER — PINNED SEARCH ACCENT */
+
+html[data-mugen-theme="dave"]
+.search-history-pill.is-pinned {
+    background: #93aab6 !important;
+    color: #20343e !important;
+    border-color: #607d8b !important;
+
+    box-shadow:
+        3px 3px 0 #465d69,
+        inset 0 0 0 2px #b5c7d0 !important;
+}
+
+html[data-mugen-theme="dave"]
+.search-history-pill.is-pinned
+.search-history-pin-button {
+    color: #20343e !important;
+}
+
+html[data-mugen-theme="dave"]
+.search-history-pill.is-pinned:hover {
+    background: #adc2cd !important;
+
+    box-shadow:
+        5px 5px 0 #465d69,
+        0 0 12px #93aab650 !important;
+}
