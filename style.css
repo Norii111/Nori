@@ -6025,3 +6025,16 @@ html[data-mugen-theme="dave"]
     color: #fff0ce !important;
     border-color: #39291d !important;
 }
+
+/* BANCHO — NOTIFICATION CHARACTER SIZE */
+
+html[data-mugen-theme="dave"]
+.jrpg-toast-character {
+    width: 190px !important;
+    max-width: 24vw !important;
+    height: auto !important;
+    max-height: 40vh !important;
+    object-fit: contain;
+    object-position: bottom right;
+    filter: none !important;
+}
