@@ -5951,3 +5951,20 @@ html[data-mugen-theme="dave"][data-dave-phase="night"] { --dave-panel:rgba(49,31
 #mugenDaveArt { object-fit:contain; background:var(--dave-deep); image-rendering:auto; }
 html[data-mugen-theme="dave"] :is(#primaryGasArea,#sheetPayloadArea,#systemLogsArea) { background:rgba(13,47,62,.93) !important; }
 html[data-mugen-theme="dave"][data-dave-phase="night"] :is(#primaryGasArea,#sheetPayloadArea,#systemLogsArea) { background:rgba(70,45,34,.94) !important; }
+
+
+/* DAVE THE DIVER — PROPHECY TITLE CONTRAST FIX */
+
+html[data-mugen-theme="dave"] .prediction-card-title {
+    color: #fff0ce !important;
+    -webkit-text-fill-color: #fff0ce !important;
+    background: #39291d !important;
+    text-shadow: none !important;
+}
+
+html[data-mugen-theme="dave"] 
+.prediction-card-expired .prediction-card-title {
+    color: #dedede !important;
+    -webkit-text-fill-color: #dedede !important;
+    background: #37433f !important;
+}
