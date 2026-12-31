@@ -6076,3 +6076,19 @@ html[data-mugen-theme="dave"]
     color: #fff0ce !important;
     text-shadow: 1px 2px 0 #49301f !important;
 }
+
+/* DAVE — CLEAN WOODEN TITLES */
+
+html[data-mugen-theme="dave"]
+.main-content .panel-header h3:has(.bilingual-label) {
+    box-shadow: inset 0 0 0 2px #d6ae76 !important;
+    text-shadow: none !important;
+    filter: none !important;
+}
+
+html[data-mugen-theme="dave"]
+.main-content .panel-header h3:has(.bilingual-label)
+:is(.label-jp, .label-en) {
+    text-shadow: none !important;
+    filter: none !important;
+}
