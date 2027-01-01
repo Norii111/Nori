@@ -6044,3 +6044,19 @@ html[data-mugen-theme="dave"] #sheetPayloadArea.search-copy-disappear { animatio
 @media(max-width:768px) { .mugen-theme-picker { margin-top:5px; padding:3px 5px; gap:4px; } .mugen-theme-picker select { flex:0 1 auto; padding:2px 5px; } #mugenDavePhase { flex:1; font-size:8px; } html[data-mugen-theme="dave"] .nav-links { margin-top:5px; gap:7px; } html[data-mugen-theme="dave"] .nav-links a { padding-inline:13px; } html[data-mugen-theme="dave"] .nav-links a::before { width:15px;height:15px; left:-1px; } html[data-mugen-theme="dave"] .nav-links a::after { right:1px; font-size:8px; } }
 @media(max-height:800px) and (min-width:769px) { html[data-mugen-theme="dave"] .sidebar-panel { padding:10px; } html[data-mugen-theme="dave"] .nav-links { gap:6px; } html[data-mugen-theme="dave"] .nav-links a { padding-block:8px; } html[data-mugen-theme="dave"] .blank-character-frame { max-width:145px; } }
 @media(prefers-reduced-motion:reduce) { html[data-mugen-theme="dave"] :is(.nav-links a,.nav-links a::before,.nav-links a::after,.manga-btn) { animation:none !important; transition:none !important; } }
+
+
+
+
+
+
+
+
+
+/* BANCHO SUSHI — FULL SCENE FIX */
+html[data-mugen-theme="dave"][data-dave-phase="night"]
+#mugenDaveOcean {
+    object-fit: contain !important;
+    object-position: center bottom !important;
+    image-rendering: pixelated;
+}
