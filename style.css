@@ -6053,13 +6053,17 @@ html[data-mugen-theme="dave"] #sheetPayloadArea.search-copy-disappear { animatio
 
 
 
-/* BANCHO SUSHI — FULL SCENE V2 */
 html[data-mugen-theme="dave"][data-dave-phase="night"]
 #mugenDaveOcean {
-    inset: 0 0 auto 0;
-    width: 100%;
-    height: calc(100% - clamp(40px, 7vh, 72px));
-    object-fit: contain !important;
+    position: fixed !important;
+    inset: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    max-width: none !important;
+    max-height: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    object-fit: cover !important;
     object-position: center bottom !important;
     image-rendering: pixelated;
 }
